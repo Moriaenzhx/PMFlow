@@ -1,0 +1,41 @@
+{
+  "name": "pmflow",
+  "productName": "PMFlow",
+  "version": "0.1.0",
+  "private": true,
+  "description": "本地优先的产品经理桌面工作台",
+  "type": "module",
+  "main": "desktop/main.mjs",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build && node scripts/build-office-worker.mjs",
+    "start": "pnpm run build && electron .",
+    "desktop": "electron .",
+    "test": "node --disable-warning=ExperimentalWarning --experimental-strip-types --test tests/*.test.mjs",
+    "package:win": "pnpm run build && node scripts/package-win.mjs"
+  },
+  "dependencies": {
+    "@tiptap/core": "^3.35.1",
+    "@tiptap/extension-image": "^3.35.1",
+    "@tiptap/extension-table": "^3.35.1",
+    "@tiptap/extension-text-align": "^3.35.1",
+    "@tiptap/extension-text-style": "^3.35.1",
+    "@tiptap/pm": "^3.35.1",
+    "@tiptap/react": "^3.35.1",
+    "@tiptap/starter-kit": "^3.35.1",
+    "fflate": "0.8.3",
+    "lucide-react": "^0.577.0",
+    "pptxgenjs": "4.0.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "electron": "45.6.0",
+    "esbuild": "0.28.2",
+    "resedit": "3.1.1",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.0"
+  }
+}

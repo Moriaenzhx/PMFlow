@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 20px;
+      font:
+        13px/1.55 system-ui,
+        sans-serif;
+      background: var(--figma-color-bg, #fff);
+      color: var(--figma-color-text, #232640);
+    }
+    label,
+    small {
+      display: block;
+      margin-bottom: 6px;
+    }
+    input,
+    button {
+      font: inherit;
+      border: 1px solid #cecee0;
+      border-radius: 6px;
+      padding: 7px 10px;
+    }
+    input {
+      width: 100%;
+      margin-bottom: 10px;
+    }
+    button {
+      cursor: pointer;
+      background: #5d4ccc;
+      color: white;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    p {
+      overflow-wrap: anywhere;
+    }
+    small {
+      color: var(--figma-color-text-secondary, #646980);
+    }
+  </style>
+  <label for="code">PMFlow 配对码</label
+  ><input id="code" maxlength="20" autocomplete="off" /><button id="connect">读取工作流</button>
+  <p id="status" role="status"></p>
+  <button id="apply" hidden>写入当前画布并归档</button>
+  <script>
+    const code = document.getElementById('code'),
+      statusText = document.getElementById('status'),
+      apply = document.getElementById('apply')
+    let design, pairedCode
+    async function call(path, data) {
+      const r = await fetch('http://127.0.0.1:49136/' + path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      })
+      const result = await r.json()
+      if (!r.ok) throw Error(result.error)
+      return result
+    }
+    code.oninput = () => {
+      design = null
+      apply.hidden = true
+    }
+    document.getElementById('connect').onclick = async () => {
+      try {
+        pairedCode = code.value.trim().toUpperCase()
+        design = await call('design', { code: pairedCode })
+        statusText.textContent =
+          design.project + ' · ' + design.title + '，共 ' + design.sections.length + ' 个页面。'
+        apply.hidden = false
+        apply.disabled = false
+      } catch (e) {
+        apply.hidden = true
+        statusText.textContent = e.message
+      }
+    }
+    apply.onclick = () => {
+      apply.disabled = true
+      parent.postMessage({ pluginMessage: { type: 'apply', design } }, '*')
+    }
+    window.onmessage = async (e) => {
+      if (e.source !== parent) return
+      const m = e.data.pluginMessage
+      if (!m) return
+      if (m.type === 'error') {
+        statusText.textContent = m.text
+        apply.disabled = false
+        return
+      }
+      if (m.type === 'receipt') {
+        try {
+          await call('receipt', {
+            code: pairedCode,
+            nodeId: m.nodeId,
+            fileName: m.fileName,
+            fileKey: m.fileKey,
+          })
+          statusText.textContent = '已写入画布，节点和文件名已返回 PMFlow。'
+          apply.hidden = true
+        } catch (e) {
+          statusText.textContent = '已写入画布。' + e.message
+          apply.disabled = false
+        }
+      }
+    }
+  </script>
+</html>

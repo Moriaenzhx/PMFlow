@@ -1,0 +1,99 @@
+.choice-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--text);
+  text-align: left;
+  font-size: 12px;
+}
+.choice-trigger > span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.choice-trigger:not(:disabled):hover,
+.choice-input button:hover {
+  background: var(--hover);
+}
+.choice-trigger[aria-expanded='true'],
+.choice-trigger:focus-visible {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+  outline: none;
+}
+.choice-chevron {
+  color: var(--muted);
+}
+.choice-trigger[aria-expanded='true'] .choice-chevron {
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+.choice-trigger:disabled {
+  background: var(--surface-soft);
+  color: var(--muted);
+}
+.choice-input {
+  position: relative;
+}
+.choice-input:has(button) input {
+  padding-right: 33px !important;
+}
+.choice-input button {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: var(--muted);
+  border-radius: 4px;
+}
+.choice-list {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 4px;
+  width: max-content;
+  max-width: min(420px, calc(100vw - 16px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  box-shadow: var(--popup-shadow);
+  font: 12.5px/1.45 var(--ui-font);
+}
+.choice-list [role='option'] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 31px;
+  padding: 5px 9px;
+  border-radius: 4px;
+  cursor: pointer;
+  user-select: none;
+  overflow-wrap: anywhere;
+}
+.choice-list [role='option'][data-highlighted] {
+  background: var(--hover);
+}
+.choice-list [aria-selected='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+.choice-list [aria-selected='true'][data-highlighted] {
+  background: var(--selected);
+}
